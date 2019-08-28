@@ -7,24 +7,24 @@
      |    Licence: CC-BY, https://creativecommons.org/licenses/by/4.0/legalcode
      |    Author:  Nic Greenway, nic@reactrobotics.com
      |
-     |    Note: some details of mass and inertia in this file are estimates, 
+     |    Note: some details of mass and inertia in this file are estimates,
      |    as DogBot design is still undergoing refinements, and values will vary
      |    with individual DogBot specification (e.g. battery configuration, on-board
      |    processor, etc.)
      =================================================================================== -->
-  
+
   <xacro:property name="collisionmesh" value="false" />
-  
+
   <xacro:property name="bodyheight" value="0.105" />
   <xacro:property name="bodywidth" value="0.282" />
   <xacro:property name="bodylen" value="0.865" />
-  
+
   <xacro:property name="hipoffsetside" value="0.088" /><!-- offset from body centreline to hip roll -->
   <xacro:property name="hipoffset" value="0.2795" /><!-- offset from body midpoint front/back to hip -->
-  <xacro:property name="legoffsetside" value="0.18675" /><!-- from centreline to centre/origin of upper leg -->  
+  <xacro:property name="legoffsetside" value="0.18675" /><!-- from centreline to centre/origin of upper leg -->
   <xacro:property name="upperleglen" value="0.315" />
   <xacro:property name="lowerleglen" value="0.3" />
-  
+
   <xacro:property name="kp" value="1000000" />
   <xacro:property name="kd" value="1.0" />
   <!-- degrees to radians -->
@@ -49,48 +49,48 @@
   <material name="dogbotgray">
     <color rgba="0.7 0.7 0.7 1"/>
   </material>
-  
+
   <!-- Approximate mass distribution with a box
   set ifactor=1 for solid box, =2.0 for a thin shell -->
   <xacro:macro name="default_inertial" params="mass xSize ySize zSize x:=0 y:=0 z:=0 ifactor:=1.0">
     <inertial>
       <mass value="${mass}" />
       <origin xyz="${x} ${y} ${z}" rpy="0 0 0" />
-      <inertia 
-        ixx="${(1.0 / 12.0) * mass * ifactor * (pow(ySize, 2) + pow(zSize, 2))}" 
-        ixy="0.0" 
-        ixz="0.0" 
-        iyy="${(1.0 / 12.0) * mass * ifactor * (pow(xSize, 2) + pow(zSize, 2))}" 
-        iyz="0.0" 
-        izz="${(1.0 / 12.0) * mass * ifactor * (pow(xSize, 2) + pow(ySize, 2))}" 
+      <inertia
+        ixx="${(1.0 / 12.0) * mass * ifactor * (pow(ySize, 2) + pow(zSize, 2))}"
+        ixy="0.0"
+        ixz="0.0"
+        iyy="${(1.0 / 12.0) * mass * ifactor * (pow(xSize, 2) + pow(zSize, 2))}"
+        iyz="0.0"
+        izz="${(1.0 / 12.0) * mass * ifactor * (pow(xSize, 2) + pow(ySize, 2))}"
       />
     </inertial>
   </xacro:macro>
-  
+
   <!-- useful for visual-only links; need some inertia on all elements -->
   <xacro:macro name="tinymass" >
     <xacro:default_inertial mass="0.001" xSize="0.001" ySize="0.001" zSize="0.001" />
-  </xacro:macro>  
-  
+  </xacro:macro>
+
   <xacro:macro name="custom_inertial" params="mass x:=0 y:=0 z:=0 r:=0 p:=0 yaw:=0 ixx:=0.01 ixy:=0 ixz:=0 iyy:=0.01 iyz:=0 izz:=0.01">
     <inertial>
       <mass value="${mass}" />
       <origin xyz="${x} ${y} ${z}" rpy="${r} ${p} ${yaw}" />
-      <inertia 
-        ixx="${ixx}" ixy="${ixy}" ixz="${ixz}" 
-        iyy="${iyy}" iyz="${iyz}" izz="${izz}" 
+      <inertia
+        ixx="${ixx}" ixy="${ixy}" ixz="${ixz}"
+        iyy="${iyy}" iyz="${iyz}" izz="${izz}"
       />
-    </inertial>    
+    </inertial>
   </xacro:macro>
-  
+
   <xacro:macro name="offset_collisionbox" params="l w:=${bodywidth-bodyheight} h:=${bodyheight} x:=0 y:=0 z:=0">
     <collision>
       <origin xyz="${x} ${y} ${z}" rpy="0 0 0" />
       <geometry>
         <box size="${w} ${l} ${h}"/>
       </geometry>
-    </collision>    
-  </xacro:macro>  
+    </collision>
+  </xacro:macro>
 
   <xacro:macro name="offset_cylinder" params="l rad=${bodyheight/2} x:=0 y:=0 z:=0 r:=0 p:=0 yaw:=0" >
     <collision>
@@ -105,7 +105,7 @@
     <xacro:offset_cylinder l="${l}" rad="${rad}" x="${x}" y="${y}" r="${pi/2}" />
     <xacro:offset_cylinder l="${l}" rad="${rad}" x="${-x}" y="${y}" r="${pi/2}" />
   </xacro:macro>
-    
+
   <!-- start the robot links -->
   <link name="base_link">
   </link>
@@ -117,7 +117,7 @@
         <mesh scale="1.0 1.0 1.0" filename="package://dogbot_description/meshes/body.dae"/>
       </geometry>
     </visual>
-    
+
     <xacro:if value="${collisionmesh}">
     <collision>
       <geometry>
@@ -138,9 +138,9 @@
       <xacro:offset_collisionbox l="0.080" y="-0.3975"/>
       <xacro:offset_cylinderpair l="0.080" y="-0.3975" />
     </xacro:unless>
-        
+
     <xacro:custom_inertial mass="9.3" ixx="0.41" iyy="0.091" izz="0.482"/>
-        
+
   </link>
 
   <joint name="base_joint" type="fixed">
@@ -148,34 +148,34 @@
     <parent link="base_link"/>
     <child link="body"/>
   </joint>
-  
+
   <link name="bodytext">
     <visual>
       <origin xyz="0 0 0" rpy="${-0.5 * pi} 0 0" />
       <geometry>
         <mesh scale="1.0 1.0 1.0" filename="package://dogbot_description/meshes/bodyTEXT.dae"/>
       </geometry>
-    </visual>        
+    </visual>
     <xacro:tinymass />
-  </link>  
-  
+  </link>
+
   <joint name="bodytext_joint" type="fixed">
     <parent link="body"/>
     <child link="bodytext"/>
   </joint>
-  
+
   <gazebo reference="body">
     <mu1 value="200.0"/>
     <mu2 value="100.0"/>
     <kp value="${kp}" />
     <kd value="${kd}" />
   </gazebo>
-  
+
   <!-- reflectx indicates left/right, reflecty indicates front/back (front-right is 1,1, i.e.
-  y co-ordinate increases towards the front of the robot, and x to the right, with the origin in the 
+  y co-ordinate increases towards the front of the robot, and x to the right, with the origin in the
   body centre) -->
   <xacro:macro name="leg" params="prefix suffix reflectx reflecty">
-    
+
     <link name="${prefix}_${suffix}_hip">
       <visual>
         <origin xyz="0 0 0" rpy="${-0.5 * pi} ${(reflectx-1) * 0.5 * pi} 0" />
@@ -183,7 +183,7 @@
           <mesh scale="1.0 1.0 1.0" filename="package://dogbot_description/meshes/hip.dae"/>
         </geometry>
       </visual>
-      
+
       <xacro:if value="${collisionmesh}">
       <collision>
         <origin xyz="0 0 0" rpy="${-0.5 * pi} ${(reflectx-1) * 0.5 * pi} 0" />
@@ -192,12 +192,12 @@
         </geometry>
       </collision>
       </xacro:if>
-      <xacro:unless value="${collisionmesh}">      
+      <xacro:unless value="${collisionmesh}">
         <xacro:offset_cylinder l="0.08" p="${pi/2}" x="${0.02 * reflectx}"/>
       </xacro:unless>
       <xacro:custom_inertial mass="0.836" x="${0.0074 * reflectx}" ixx="0.00213" iyy="0.00147" izz="0.00172"/>
-      
-    </link>    
+
+    </link>
 
     <!-- roll joint connects the hip to the body -->
     <joint name="${prefix}_${suffix}_roll_joint" type="revolute">
@@ -205,12 +205,12 @@
       <parent link="body"/>
       <child link="${prefix}_${suffix}_hip"/>
       <origin xyz="${hipoffsetside*reflectx} ${hipoffset * reflecty} 0" rpy="0 0 0"/>
-      <limit 
-         lower ="${-100 * d2rad}" 
-         upper ="${100 * d2rad}" 
+      <limit
+         lower ="${-100 * d2rad}"
+         upper ="${100 * d2rad}"
          effort="60" velocity="6.0" />
     </joint>
-  
+
     <link name="${prefix}_${suffix}_upperleg">
       <visual>
         <origin xyz="0 0 0" rpy="${-0.5 * pi} 0 ${ (reflectx -1) * 0.5 * pi}" />
@@ -227,7 +227,7 @@
         </geometry>
       </collision>
       </xacro:if>
-      <xacro:unless value="${collisionmesh}">    
+      <xacro:unless value="${collisionmesh}">
         <!-- upper motor housings -->
         <xacro:offset_cylinder l="0.13" p="${pi/2}" x="${0.03 * reflectx}"/>
         <!-- main leg cylinder and belt -->
@@ -238,22 +238,22 @@
         <!-- knee-joint components -->
         <xacro:offset_cylinder l="0.018" rad="0.017" z="${-upperleglen}" p="${pi/2}" x="${0.03 * reflectx}" />
         <xacro:offset_cylinder l="0.013" rad="0.017" z="${-upperleglen}" p="${pi/2}" x="${-0.036 * reflectx}" />
-      </xacro:unless>      
-      
+      </xacro:unless>
+
       <xacro:custom_inertial mass="1.851" x="${0.0418 * reflectx}" z="-0.0517" ixx="0.0238" iyy="0.0252" izz="0.0044"/>
-    </link>    
-    
+    </link>
+
     <!-- pitch joint connects hip to upper leg -->
     <joint name="${prefix}_${suffix}_pitch_joint" type="revolute">
       <axis xyz="${reflectx} 0 0" rpy="0 0 0" />
       <parent link="${prefix}_${suffix}_hip"/>
       <child link="${prefix}_${suffix}_upperleg"/>
       <origin xyz="${(legoffsetside - hipoffsetside)*reflectx} 0 0" rpy="0 0 0"/>
-      <limit 
-        lower ="${-0.5 * pi *(reflectx+1) + 0.25 * pi * (reflectx-1)}" 
-        upper="${0.25 * pi *(reflectx+1) - 0.5 * pi * (reflectx-1)}" 
-        effort="60" 
-        velocity="6.0" 
+      <limit
+        lower ="${-0.5 * pi *(reflectx+1) + 0.25 * pi * (reflectx-1)}"
+        upper="${0.25 * pi *(reflectx+1) - 0.5 * pi * (reflectx-1)}"
+        effort="60"
+        velocity="6.0"
       />
     </joint>
 
@@ -263,7 +263,7 @@
         <geometry>
           <mesh scale="1.0 1.0 1.0" filename="package://dogbot_description/meshes/LegLower_nofoot.dae"/>
         </geometry>
-      </visual>      
+      </visual>
 
       <xacro:if value="${collisionmesh}">
       <collision>
@@ -271,7 +271,7 @@
         <geometry>
           <mesh scale="1.0 1.0 1.0" filename="package://dogbot_description/meshes/LegLower_nofoot.dae"/>
         </geometry>
-      </collision>   
+      </collision>
       </xacro:if>
       <xacro:unless value="${collisionmesh}">
         <!-- knee assembly -->
@@ -284,7 +284,7 @@
       </xacro:unless>
 
       <xacro:custom_inertial mass="0.302" y="-0.029" z="-0.1439" ixx="0.00527" iyy="0.00509" izz="0.0008"/>
-    </link>    
+    </link>
 
     <gazebo reference="${prefix}_${suffix}_lowerleg">
       <mu1 value="2000.0"/>
@@ -293,16 +293,16 @@
       <kd value="${kd}" />
       <selfCollide value="true" />
     </gazebo>
-    
+
     <joint name="${prefix}_${suffix}_knee_joint" type="revolute">
       <axis xyz="${reflectx} 0 0" rpy="${-2*pi} 0 0" />
       <parent link="${prefix}_${suffix}_upperleg"/>
       <child link="${prefix}_${suffix}_lowerleg"/>
       <origin xyz="0 0 ${-upperleglen}" rpy="0 0 0"/>
-      <limit 
-         lower ="${-0.01*(reflectx+1) + 150 * d2rad * (reflectx-1)/2}" 
-         upper ="${-0.01*(reflectx-1) + 150 * d2rad * (reflectx+1)/2}" 
-         effort="60" velocity="6.0" 
+      <limit
+         lower ="${-0.01*(reflectx+1) + 150 * d2rad * (reflectx-1)/2}"
+         upper ="${-0.01*(reflectx-1) + 150 * d2rad * (reflectx+1)/2}"
+         effort="60" velocity="6.0"
        />
     </joint>
 
@@ -312,8 +312,8 @@
         <geometry>
           <mesh scale="1.0 1.0 1.0" filename="package://dogbot_description/meshes/foot.dae"/>
         </geometry>
-      </visual> 
-      
+      </visual>
+
       <xacro:if value="${collisionmesh}">
       <collision>
         <origin xyz="0 0 0" rpy="${-0.5 * pi} 0 0" />
@@ -322,7 +322,7 @@
         </geometry>
       </collision>
       </xacro:if>
-      <xacro:unless value="${collisionmesh}">   
+      <xacro:unless value="${collisionmesh}">
         <collision>
           <origin xyz="0 -0.035 ${-lowerleglen}" rpy="0 0 0" />
           <geometry>
@@ -332,14 +332,14 @@
       </xacro:unless>
       <!-- foot mass is included in lower leg link -->
       <xacro:tinymass />
-    </link> 
+    </link>
 
     <joint name="${prefix}_${suffix}_foot_joint" type="fixed">
       <axis xyz="0 1 0" rpy="0 0 0" />
       <parent link="${prefix}_${suffix}_lowerleg"/>
       <child link="${prefix}_${suffix}_foot"/>
       <origin xyz="0 0 0" rpy="0 0 0"/>
-    </joint> 
+    </joint>
 
     <gazebo reference="${prefix}_${suffix}_foot">
       <mu1 value="2000.0"/>
@@ -380,7 +380,7 @@
         <mechanicalReduction>1</mechanicalReduction>
       </actuator>
     </transmission>
-    
+
   </xacro:macro>
 
   <xacro:leg prefix="back" suffix="left" reflectx="-1"  reflecty="-1"/>
@@ -398,7 +398,7 @@
       <gaussianNoise>0.0</gaussianNoise>
       <updateRate>20.0</updateRate>
     </plugin>
-    
+
     <plugin name="gps_plugin" filename="libhector_gazebo_ros_gps.so">
       <alwaysOn>true</alwaysOn>
       <bodyName>body</bodyName>
@@ -410,11 +410,11 @@
       <referenceLongitude>0.1278</referenceLongitude>
     </plugin>
   </gazebo>
-  
+
   <!-- Gazebo plugin for ROS Control -->
   <gazebo>
     <plugin name="gazebo_ros_control" filename="libgazebo_ros_control.so">
-      <robotNamespace>/dogbot</robotNamespace>  
+      <robotNamespace>/dogbot</robotNamespace>
     </plugin>
   </gazebo>
 
